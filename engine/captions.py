@@ -1,21 +1,18 @@
-"""2-Tier Mixed Typography + Multi-Color Neon Glow ASS Caption Engine.
+"""Clean colorful 2-tier mixed typography ASS caption engine.
 
-Directly implements the visual styles from the 6 viral edit references & 10 screenshots:
-- two_tier_neon : small tracked white sans-serif top line + BIG bold/italic serif hero line with neon outer glow
-- cinzel_glow   : Cinzel/Trajan serif with dramatic ice-blue / warm gold / red / green glow
-- single_neon   : minimal single-line glowing sans-serif ('Wait.. Agamemnon is here?')
-Fixes Skywalker's ass_c() missing trailing '&' bug and dynamic height over-padding.
+Per user feedback:
+- Colorful WORDS themselves (NOT blinding neon background glow/bloom!)
+- Crisp thin dark outline + subtle drop shadow for sharp readability on any scene
+- Top line: clean crisp white sans-serif
+- Hero line: bold serif/display font in vivid clean accent color
 """
 from __future__ import annotations
 
-import os
-import re
-
-DEFAULT_GLOW = ["#FF45B5", "#5CE1FF", "#FF3B3B", "#52FF7E", "#FF9A2E"]
+DEFAULT_COLORS = ["#FF4D94", "#38BDF8", "#FF4B4B", "#4ADE80", "#FBBF24"]
 
 
 def ass_color(hexrgb: str, alpha: int = 0) -> str:
-    """Return valid ASS BBGGRR color tag WITH trailing '&' (fixes Skywalker bug)."""
+    """Return valid ASS BBGGRR color tag WITH trailing '&'."""
     h = str(hexrgb or "#FFFFFF").lstrip("#")
     if len(h) != 6:
         h = "FFFFFF"
@@ -35,7 +32,6 @@ def esc(text: str) -> str:
 
 
 def _split_two_tier(text: str) -> tuple[str, str]:
-    """Split a phrase into (small_setup_line, BIG_HERO_LINE)."""
     words = str(text or "").strip().split()
     if len(words) <= 2:
         return "", " ".join(words)
@@ -51,24 +47,24 @@ def build_two_tier_ass(
     canvas_w: int = 1080,
     canvas_h: int = 1920,
     y_center: int | None = None,
-    style: str = "two_tier_neon",
+    style: str = "two_tier_clean",
     top_font: str = "Montserrat ExtraBold",
     hero_font: str = "Playfair Display",
     hero_italic: bool = True,
     palette: list[str] | None = None,
 ) -> str:
-    """Generate crisp multi-layer neon glow ASS subtitles.
-
-    Each cue dict: {"t0": float, "t1": float, "text": str, "color": optional hex, "hero": optional str, "top": optional str, "note": optional str}.
-    """
-    pal = list(palette or DEFAULT_GLOW)
+    """Generate crisp colorful captions with NO heavy background glow halo."""
+    pal = list(palette or DEFAULT_COLORS)
     sc = canvas_w / 1080.0
     yc = int(y_center if y_center is not None else round(canvas_h * 0.56))
     fs_top = int(round(36 * sc))
-    fs_hero = int(round((58 if style == "cinzel_glow" else 64) * sc))
+    fs_hero = int(round((58 if style == "cinzel_clean" else 64) * sc))
     fs_note = int(round(30 * sc))
     margin_lr = int(round(60 * sc))
-    gap_y = int(round(38 * sc))
+    gap_y = int(round(40 * sc))
+    bord_top = max(2, int(round(2.5 * sc)))
+    bord_hero = max(2, int(round(3.0 * sc)))
+    shad = max(2, int(round(2.5 * sc)))
 
     head = (
         "[Script Info]\n"
@@ -81,11 +77,9 @@ def build_two_tier_ass(
         "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, "
         "Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, "
         "Alignment, MarginL, MarginR, MarginV, Encoding\n"
-        f"Style: Top,{top_font},{fs_top},&H00FFFFFF&,&H00FFFFFF&,&H00000000&,&H80000000&,1,0,0,0,100,100,3,0,1,2,2,5,{margin_lr},{margin_lr},0,1\n"
-        f"Style: TopGlow,{top_font},{fs_top},&H00FFFFFF&,&H00FFFFFF&,&H60FFFFFF&,&H00000000&,1,0,0,0,100,100,3,0,1,6,0,5,{margin_lr},{margin_lr},0,1\n"
-        f"Style: Hero,{hero_font},{fs_hero},&H00FFFFFF&,&H00FFFFFF&,&H00000000&,&H90000000&,1,{-1 if hero_italic else 0},0,0,100,100,2,0,1,2,2,5,{margin_lr},{margin_lr},0,1\n"
-        f"Style: HeroGlow,{hero_font},{fs_hero},&H00FFFFFF&,&H00FFFFFF&,&H00FFFFFF&,&H00000000&,1,{-1 if hero_italic else 0},0,0,100,100,2,0,1,9,0,5,{margin_lr},{margin_lr},0,1\n"
-        f"Style: Note,{top_font},{fs_note},&H00E8E8E8&,&H00E8E8E8&,&H00000000&,&H80000000&,0,-1,0,0,100,100,1,0,1,2,1,5,{margin_lr},{margin_lr},0,1\n\n"
+        f"Style: Top,{top_font},{fs_top},&H00FFFFFF&,&H00FFFFFF&,&H00080808&,&H90000000&,1,0,0,0,100,100,2.5,0,1,{bord_top},{shad},5,{margin_lr},{margin_lr},0,1\n"
+        f"Style: Hero,{hero_font},{fs_hero},&H00FFFFFF&,&H00FFFFFF&,&H00080808&,&H90000000&,1,{-1 if hero_italic else 0},0,0,100,100,1.5,0,1,{bord_hero},{shad},5,{margin_lr},{margin_lr},0,1\n"
+        f"Style: Note,{top_font},{fs_note},&H00EAEAEA&,&H00EAEAEA&,&H00080808&,&H90000000&,0,-1,0,0,100,100,1,0,1,{max(1, bord_top - 1)},1,5,{margin_lr},{margin_lr},0,1\n\n"
         "[Events]\n"
         "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
     )
@@ -96,18 +90,15 @@ def build_two_tier_ass(
         if t1 <= t0 + 0.05:
             continue
         col = str(c.get("color") or pal[idx % len(pal)])
-        glow_c = ass_color(col, alpha=0x45)
-        core_c = ass_color("#FFFFFF", alpha=0x00)
-        tint_c = ass_color(col, alpha=0x00)
-        # Subtle blur-reveal + crisp pop
-        anim = r"{\fad(90,110)\blur3\t(0,130,\blur0)\fscx95\fscy95\t(0,130,\fscx100\fscy100)}"
-        glow_anim = r"{\fad(90,110)\blur12\t(0,130,\blur9)}"
+        word_c = ass_color(col, alpha=0x00)
+        outline_c = ass_color("#0A0A0A", alpha=0x10)
+        # Clean subtle pop without blinding blur/glow blob
+        anim = r"{\fad(60,80)\fscx96\fscy96\t(0,95,\fscx100\fscy100)}"
 
-        if style == "single_neon":
+        if style in ("single_clean", "single_neon"):
             txt = esc(c.get("text") or "")
             pos = rf"{{\an5\pos({canvas_w // 2},{yc})}}"
-            ev.append(f"Dialogue: 0,{ass_ts(t0)},{ass_ts(t1)},HeroGlow,,0,0,0,,{pos}{glow_anim}{{\\3c{glow_c}\\1c{tint_c}}}{txt}")
-            ev.append(f"Dialogue: 1,{ass_ts(t0)},{ass_ts(t1)},Hero,,0,0,0,,{pos}{anim}{{\\1c{core_c}\\3c{tint_c}}}{txt}")
+            ev.append(f"Dialogue: 1,{ass_ts(t0)},{ass_ts(t1)},Hero,,0,0,0,,{pos}{anim}{{\\1c{word_c}\\3c{outline_c}}}{txt}")
             continue
 
         top_txt = c.get("top")
@@ -119,24 +110,22 @@ def build_two_tier_ass(
 
         if top_txt:
             yt = yc - gap_y // 2
-            yh = yc + gap_y // 2 + int(round(8 * sc))
+            yh = yc + gap_y // 2 + int(round(10 * sc))
             pt = rf"{{\an5\pos({canvas_w // 2},{yt})}}"
-            ev.append(f"Dialogue: 0,{ass_ts(t0)},{ass_ts(t1)},TopGlow,,0,0,0,,{pt}{{\\fad(80,100)\\blur8}}{top_txt}")
-            ev.append(f"Dialogue: 1,{ass_ts(t0)},{ass_ts(t1)},Top,,0,0,0,,{pt}{{\\fad(80,100)}}{top_txt}")
+            ev.append(f"Dialogue: 1,{ass_ts(t0)},{ass_ts(t1)},Top,,0,0,0,,{pt}{{\\fad(60,80)}}{top_txt}")
         else:
             yh = yc
 
         if hero_txt:
             ph = rf"{{\an5\pos({canvas_w // 2},{yh})}}"
-            # Neon outer glow layer + crisp tinted-edge core layer
-            ev.append(f"Dialogue: 0,{ass_ts(t0)},{ass_ts(t1)},HeroGlow,,0,0,0,,{ph}{glow_anim}{{\\1c{tint_c}\\3c{glow_c}}}{hero_txt}")
-            ev.append(f"Dialogue: 1,{ass_ts(t0)},{ass_ts(t1)},Hero,,0,0,0,,{ph}{anim}{{\\1c{core_c}\\3c{tint_c}}}{hero_txt}")
+            # Pure colorful word text with crisp dark outline — NO glowing background blob
+            ev.append(f"Dialogue: 2,{ass_ts(t0)},{ass_ts(t1)},Hero,,0,0,0,,{ph}{anim}{{\\1c{word_c}\\3c{outline_c}}}{hero_txt}")
 
         if c.get("note"):
             nt = esc(f"({str(c['note']).strip('()')})")
-            yn = yc - int(round(110 * sc))
+            yn = yc - int(round(98 * sc))
             pn = rf"{{\an5\pos({canvas_w // 2},{yn})}}"
-            ev.append(f"Dialogue: 2,{ass_ts(t0)},{ass_ts(t1)},Note,,0,0,0,,{pn}{{\\fad(100,120)}}{nt}")
+            ev.append(f"Dialogue: 2,{ass_ts(t0)},{ass_ts(t1)},Note,,0,0,0,,{pn}{{\\fad(70,90)}}{nt}")
 
     with open(out_ass, "w", encoding="utf-8") as fh:
         fh.write(head + "\n".join(ev) + "\n")

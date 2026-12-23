@@ -14,6 +14,7 @@ from .captions import build_two_tier_ass
 from .framing import choose_crop_or_fit, plate_geometry, sample_faces_for_shot
 from .grades import dark_lift_filter, grade_filter, measure_luma
 from .overlays import make_emoji_pop, make_feather_mask, make_hook_bar, make_watermark
+from .source_guard import filename_has_hardsub, pick_clean_start
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PRESETS_PATH = os.path.join(ROOT, "templates", "presets.json")
@@ -149,9 +150,15 @@ def render_edit(plan: dict, out_path: str, canvas_w: int = 1080, canvas_h: int =
             explicit_start_sec=float(explicit_start) if explicit_start is not None else None,
         )
 
-        # 4. Beat-synced montage cuts
+        # Validate no hardsub-tagged source files
+        for clip in dialogue_clips + montage_clips:
+            if filename_has_hardsub(os.path.basename(str(clip.get("src") or ""))):
+                raise RuntimeError(f"Rejected hardsub-tagged source: {clip.get('src')}")
+
+        # 4. Beat-synced montage cuts (auto-skip black/credit frames via source_guard)
         pacing = preset.get("pacing") or {}
         drop_range = pacing.get("drop_cut_sec") or [0.45, 0.75]
+        src_durs: dict[str, float] = {}
         if montage_clips and montage_dur > 0:
             grid = build_montage_grid(
                 tpos, tpos + montage_dur, beat_info["beats"], song_offset,
@@ -160,10 +167,14 @@ def render_edit(plan: dict, out_path: str, canvas_w: int = 1080, canvas_h: int =
             for j, (g0, g1) in enumerate(grid):
                 mc = montage_clips[j % len(montage_clips)]
                 d = g1 - g0
+                m_src = mc["src"]
+                if m_src not in src_durs:
+                    src_durs[m_src] = probe_video(m_src)[2]
+                m_start = pick_clean_start(m_src, float(mc["start"]), d, src_durs[m_src])
                 sp = os.path.join(work, f"m_{j}.mp4")
                 is_drop_hit = (j == 0 and bool(dialogue_clips))
                 _cut_segment(
-                    mc["src"], float(mc["start"]), d, sp, plate, g_str, fps, yunet_path,
+                    m_src, m_start, d, sp, plate, g_str, fps, yunet_path,
                     flash=is_drop_hit,
                     shake=bool(pacing.get("drop_shake")) and j < 4,
                     zoom_punch=j < 6,
@@ -202,20 +213,20 @@ def render_edit(plan: dict, out_path: str, canvas_w: int = 1080, canvas_h: int =
         mixed.tofile(raw_f32)
         af_norm = loudnorm_filter(raw_f32, SR)
 
-        # 6. Optional feather mask, captions, watermark, emoji pop
+        # 6. Optional feather mask (default: none = zero side black shades), captions, watermark, emoji pop
         mask_png = make_feather_mask(
             plate["bw"], plate["bh"], os.path.join(work, "mask.png"),
-            mode=str(plan.get("feather_mode") or preset.get("feather_mode") or "vignette"),
-            feather_px=int(plan.get("feather_px") if plan.get("feather_px") is not None else preset.get("feather_px", 40)),
+            mode=str(plan.get("feather_mode") or preset.get("feather_mode") or "none"),
+            feather_px=int(plan.get("feather_px") if plan.get("feather_px") is not None else preset.get("feather_px", 0)),
         )
         cap_cfg = preset.get("captions") or {}
         cues = list(plan.get("captions") or [])
         ass_path = None
         if cues and cap_cfg.get("enabled", True):
             ass_path = os.path.join(work, "caps.ass")
-            cap_style = str(plan.get("caption_style") or cap_cfg.get("style") or "two_tier_neon")
-            hero_font_name = "Cinzel Bold" if cap_style == "cinzel_glow" else ("Playfair Display" if "Playfair" in str(cap_cfg.get("hero_font", "")) else "Barlow Condensed")
-            y_pos = int(plan.get("caption_y") or (plate["by"] + plate["bh"] * 0.68))
+            cap_style = str(plan.get("caption_style") or cap_cfg.get("style") or "two_tier_clean")
+            hero_font_name = "Cinzel Bold" if "cinzel" in cap_style else ("Playfair Display" if "Playfair" in str(cap_cfg.get("hero_font", "")) else "Barlow Condensed")
+            y_pos = int(plan.get("caption_y") or (plate["by"] + plate["bh"] * 0.72))
             build_two_tier_ass(
                 cues, ass_path, canvas_w=canvas_w, canvas_h=canvas_h,
                 y_center=y_pos, style=cap_style,
@@ -275,14 +286,16 @@ def render_edit(plan: dict, out_path: str, canvas_w: int = 1080, canvas_h: int =
         fc_parts.append(f"[{cur}]setsar=1,setdar=9/16,format=yuv420p[vout]")
         fc_parts.append(f"[1:a]{af_norm}[aout]")
 
+        is_4k = canvas_w >= 2160 or canvas_h >= 3840
+        bv, maxr, bufs = ("32M", "40M", "64M") if is_4k else ("12M", "16M", "24M")
         os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
         _run([
             "ffmpeg", "-y", "-v", "error", *inputs,
             "-filter_complex", ";".join(fc_parts),
             "-map", "[vout]", "-map", "[aout]", "-t", f"{total_sec:.3f}",
             "-c:v", "libx264", "-preset", "fast", "-profile:v", "high",
-            "-b:v", "12M", "-maxrate", "16M", "-bufsize", "24M",
-            "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", out_path,
+            "-b:v", bv, "-maxrate", maxr, "-bufsize", bufs,
+            "-c:a", "aac", "-b:a", "320k" if is_4k else "256k", "-movflags", "+faststart", out_path,
         ])
         return {
             "template": tpl_name,

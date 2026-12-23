@@ -4,17 +4,17 @@
     "inspiration": "KEYDEN IX",
     "framing": "square_1x1",
     "background": "black",
-    "feather_px": 48,
-    "feather_mode": "vignette",
+    "feather_px": 0,
+    "feather_mode": "none",
     "hook_bar": { "enabled": false },
     "captions": { "enabled": false },
     "color_grade": "cool_blue_crimson",
-    "sharpen": 0.65,
+    "sharpen": 0.70,
     "pacing": {
       "mode": "pure_montage",
-      "buildup_cut_sec": [1.0, 1.5],
-      "drop_cut_sec": [1.5, 2.0],
-      "pre_drop_flash": "purple_red"
+      "buildup_cut_sec": [0.9, 1.4],
+      "drop_cut_sec": [0.45, 0.75],
+      "pre_drop_flash": "white_subtle"
     },
     "watermark": { "style": "script_glow", "position": "bottom_center" }
   },
@@ -23,15 +23,15 @@
     "inspiration": "SAITAMEDITS",
     "framing": "vertical_4x5",
     "background": "black",
-    "feather_px": 36,
-    "feather_mode": "edge",
+    "feather_px": 0,
+    "feather_mode": "none",
     "hook_bar": { "enabled": true, "duration_sec": 3.5, "style": "white_bar_black_text" },
     "captions": {
       "enabled": true,
-      "style": "two_tier_neon",
+      "style": "two_tier_clean",
       "top_font": "Montserrat-ExtraBold.ttf",
       "hero_font": "PFD700.ttf",
-      "glow_palette": ["#FF3B8D", "#22D3EE", "#FF5544", "#4ADE80", "#FFB020"],
+      "glow_palette": ["#FF4D94", "#38BDF8", "#FF4B4B", "#4ADE80", "#FBBF24"],
       "context_brackets": true,
       "position": "lower_center"
     },
@@ -41,7 +41,7 @@
       "mode": "dialogue_burst_drop",
       "dialogue_cut_sec": [2.0, 4.0],
       "burst_cut_sec": [0.3, 0.5],
-      "drop_cut_sec": [0.5, 0.8],
+      "drop_cut_sec": [0.45, 0.75],
       "pre_drop_flash": "white_subtle"
     },
     "watermark": { "style": "script_glow", "position": "bottom_center" }
@@ -62,8 +62,8 @@
     "sharpen": 0.95,
     "pacing": {
       "mode": "short_bass_drop",
-      "buildup_cut_sec": [1.0, 2.0],
-      "drop_cut_sec": [0.5, 0.9],
+      "buildup_cut_sec": [1.0, 1.8],
+      "drop_cut_sec": [0.45, 0.85],
       "drop_shake": true,
       "drop_slow_mo": 0.75,
       "pre_drop_flash": "whip"
@@ -71,19 +71,19 @@
     "watermark": { "style": "minimal_clean", "position": "bottom_center" }
   },
   "mr_mrs_smith": {
-    "label": "Mr. & Mrs. Smith / Money Really Talks (1:1 Neon 2-Tier)",
+    "label": "Mr. & Mrs. Smith (Clean 1:1 Colorful 2-Tier)",
     "inspiration": "yymovie",
     "framing": "square_1x1",
     "background": "black",
-    "feather_px": 46,
-    "feather_mode": "vignette",
+    "feather_px": 0,
+    "feather_mode": "none",
     "hook_bar": { "enabled": true, "duration_sec": 3.0, "style": "white_bar_black_text" },
     "captions": {
       "enabled": true,
-      "style": "two_tier_neon",
+      "style": "two_tier_clean",
       "top_font": "Montserrat-ExtraBold.ttf",
       "hero_font": "PlayfairDisplay-Italic-VF.ttf",
-      "glow_palette": ["#FF45B5", "#5CE1FF", "#FF3B3B", "#52FF7E", "#FF9A2E"],
+      "glow_palette": ["#FF4D94", "#38BDF8", "#FF4B4B", "#4ADE80", "#FBBF24"],
       "context_brackets": false,
       "position": "lower_center"
     },
@@ -93,26 +93,26 @@
     "pacing": {
       "mode": "dialogue_mini_and_main_drop",
       "dialogue_cut_sec": [1.5, 2.5],
-      "mini_drop_cut_sec": [0.5, 1.0],
+      "mini_drop_cut_sec": [0.5, 0.9],
       "drop_cut_sec": [0.45, 0.65],
       "pre_drop_flash": "white_subtle"
     },
     "watermark": { "style": "cinzel_glow", "position": "bottom_center" }
   },
   "matilda": {
-    "label": "Matilda the Musical (1:1 Sharp HDR + Blur-Reveal)",
+    "label": "Matilda the Musical (1:1 Sharp HDR Clean)",
     "inspiration": "yymovie",
     "framing": "square_1x1",
     "background": "black",
-    "feather_px": 40,
-    "feather_mode": "vignette",
+    "feather_px": 0,
+    "feather_mode": "none",
     "hook_bar": { "enabled": true, "duration_sec": 2.0, "style": "white_bar_black_text" },
     "captions": {
       "enabled": true,
-      "style": "two_tier_neon",
+      "style": "two_tier_clean",
       "top_font": "Montserrat-ExtraBold.ttf",
       "hero_font": "BarlowCondensed-BlackItalic.ttf",
-      "glow_palette": ["#5CE1FF", "#FF45B5", "#FFD43B", "#52FF7E"],
+      "glow_palette": ["#38BDF8", "#FF4D94", "#FBBF24", "#4ADE80"],
       "context_brackets": false,
       "position": "lower_center"
     },
@@ -121,35 +121,35 @@
     "pacing": {
       "mode": "dialogue_to_flash_outro",
       "dialogue_cut_sec": [1.5, 3.0],
-      "drop_cut_sec": [0.5, 0.8],
+      "drop_cut_sec": [0.45, 0.75],
       "pre_drop_flash": "zoom_blur"
     },
     "watermark": { "style": "script_glow", "position": "bottom_center" }
   },
   "the_odyssey": {
-    "label": "The Odyssey / Red Wedding (Feathered Black + Depth Text)",
-    "inspiration": "Lone King Edits + SilenceEdits",
+    "label": "The Odyssey (Clean 4:5 Cinematic + Cinzel)",
+    "inspiration": "Lone King Edits",
     "framing": "vertical_4x5",
     "background": "black",
-    "feather_px": 140,
-    "feather_mode": "top_bottom",
+    "feather_px": 0,
+    "feather_mode": "none",
     "hook_bar": { "enabled": true, "duration_sec": 2.5, "style": "white_bar_black_text" },
     "captions": {
       "enabled": true,
-      "style": "cinzel_glow",
+      "style": "cinzel_clean",
       "top_font": "Montserrat-ExtraBold.ttf",
       "hero_font": "Cinzel-Bold.ttf",
-      "glow_palette": ["#6BB8FF", "#FFE4A3", "#4ADE80", "#FF3B3B"],
+      "glow_palette": ["#38BDF8", "#FBBF24", "#4ADE80", "#FF4B4B"],
       "depth_behind_subject": true,
       "position": "lower_center"
     },
     "color_grade": "dark_firelight_amber",
     "alt_grade": "teal_orange_moody",
-    "sharpen": 0.70,
+    "sharpen": 0.75,
     "pacing": {
       "mode": "tension_to_drop",
       "dialogue_cut_sec": [2.0, 3.0],
-      "drop_cut_sec": [0.5, 0.7],
+      "drop_cut_sec": [0.45, 0.70],
       "drop_shake": true,
       "pre_drop_flash": "white_subtle"
     },

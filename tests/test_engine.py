@@ -1,4 +1,4 @@
-"""Unit tests for video-edit core engine (all 6 templates, beat sync, framing, captions, queue)."""
+"""Unit tests for video-edit core engine (all 6 templates, beat sync, framing, clean captions, source guard, queue)."""
 import json
 import os
 import sys
@@ -12,9 +12,10 @@ from engine.captions import ass_color, build_two_tier_ass
 from engine.framing import choose_crop_or_fit, plate_geometry
 from engine.grades import dark_lift_filter, grade_filter
 from engine.queue_state import mark_provider_dead, provider_available, record_failure, should_process
+from engine.source_guard import filename_has_hardsub, is_bad_frame_rgb
 
 
-def test_all_six_templates_present():
+def test_all_six_templates_present_and_clean_edges():
     with open("templates/presets.json", "r", encoding="utf-8") as fh:
         p = json.load(fh)
     expected = {
@@ -28,6 +29,8 @@ def test_all_six_templates_present():
     assert expected.issubset(p.keys())
     for name in expected:
         assert p[name]["background"] == "black"
+        assert p[name]["feather_mode"] == "none"
+        assert p[name]["feather_px"] == 0
 
 
 def test_song_offset_single_source_of_truth():
@@ -41,10 +44,8 @@ def test_song_offset_single_source_of_truth():
 
 
 def test_zero_cut_framing_fallback_on_two_faces():
-    # Single face centered -> crop allowed
     mode1, box1 = choose_crop_or_fit(1920, 1080, 1080, 1080, [(860, 260, 200, 240)])
     assert mode1 == "crop" and box1[0] == 1080
-    # Two faces far apart -> auto fallback to full landscape fit (zero cut!)
     mode2, box2 = choose_crop_or_fit(1920, 1080, 1080, 1080, [(120, 250, 200, 240), (1560, 250, 200, 240)])
     assert mode2 == "fit" and box2 == (1920, 1080, 0, 0)
 
@@ -63,14 +64,27 @@ def test_ass_color_has_trailing_ampersand():
     assert ass_color("#5CE1FF", 0x00).endswith("&")
 
 
-def test_build_two_tier_ass_writes_events(tmp_path):
+def test_clean_colorful_captions_without_heavy_glow(tmp_path):
     out = tmp_path / "c.ass"
     build_two_tier_ass(
-        [{"t0": 0.0, "t1": 2.0, "text": "I UNDERESTIMATED YOU", "color": "#FF45B5", "note": "cold silence"}],
+        [{"t0": 0.0, "t1": 2.0, "text": "I UNDERESTIMATED YOU", "color": "#FF4D94", "note": "cold silence"}],
         str(out),
     )
     txt = out.read_text(encoding="utf-8")
-    assert "HeroGlow" in txt and "Top" in txt and "Note" in txt and "&H45B545FF&" in txt
+    assert "Top" in txt and "Hero" in txt and "Note" in txt
+    assert "HeroGlow" not in txt and "blur12" not in txt
+    assert "&H00944DFF&" in txt
+
+
+def test_source_guard_blocks_hardsub_and_black_credits():
+    assert filename_has_hardsub("Movie.2025.1080p.HARDSUB.mp4") is True
+    assert filename_has_hardsub("Movie.2025.1080p.BluRay.x264.mkv") is False
+    black = np.zeros((90, 160, 3), dtype=np.uint8)
+    assert is_bad_frame_rgb(black) is True
+    colorful = np.zeros((90, 160, 3), dtype=np.uint8)
+    colorful[:, :80] = (180, 90, 50)
+    colorful[:, 80:] = (40, 140, 190)
+    assert is_bad_frame_rgb(colorful) is False
 
 
 def test_grades_and_auto_light():
