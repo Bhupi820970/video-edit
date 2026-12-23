@@ -1,0 +1,69 @@
+{
+  "template": "mr_mrs_smith",
+  "song": "/home/antigravity/video-edit/assets/music/km_Stormfront.mp3",
+  "hook_bar": {
+    "enabled": true,
+    "text": "\"Money Really Talks\"",
+    "duration_sec": 3.5
+  },
+  "watermark": "VideoEdit",
+  "dialogue_clips": [
+    {
+      "src": "/home/antigravity/video-edit/output/demo_src/c1.mp4",
+      "start": 0.0,
+      "end": 3.0
+    },
+    {
+      "src": "/home/antigravity/video-edit/output/demo_src/c2.mp4",
+      "start": 0.0,
+      "end": 3.0
+    },
+    {
+      "src": "/home/antigravity/video-edit/output/demo_src/c1.mp4",
+      "start": 2.0,
+      "end": 5.0
+    }
+  ],
+  "montage_clips": [
+    {
+      "src": "/home/antigravity/video-edit/output/demo_src/c3.mp4",
+      "start": 0.5
+    },
+    {
+      "src": "/home/antigravity/video-edit/output/demo_src/c4.mp4",
+      "start": 0.5
+    },
+    {
+      "src": "/home/antigravity/video-edit/output/demo_src/c2.mp4",
+      "start": 1.0
+    },
+    {
+      "src": "/home/antigravity/video-edit/output/demo_src/c3.mp4",
+      "start": 2.0
+    }
+  ],
+  "montage_duration_sec": 6.0,
+  "captions": [
+    {
+      "t0": 0.2,
+      "t1": 2.8,
+      "top": "I UNDERESTIMATED",
+      "hero": "YOU..",
+      "color": "#FF45B5"
+    },
+    {
+      "t0": 3.1,
+      "t1": 5.8,
+      "top": "WOULD THAT BE OLD",
+      "hero": "ONES OR NEW ONES?",
+      "color": "#5CE1FF"
+    },
+    {
+      "t0": 6.1,
+      "t1": 8.7,
+      "top": "WHAT MOTIVATES",
+      "hero": "YOU..?",
+      "color": "#FF9A2E"
+    }
+  ]
+}

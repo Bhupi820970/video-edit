@@ -1,0 +1,51 @@
+name: render-edit
+
+on:
+  workflow_dispatch:
+    inputs:
+      plan_path:
+        description: "Path to plan JSON inside repo"
+        required: true
+        default: "plans/example_money_talks.json"
+      four_k:
+        description: "Render at 2160x3840 60fps"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -q -r requirements.txt
+      - run: pytest -q
+
+  render:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg >/dev/null
+      - run: pip install -q -r requirements.txt
+      - name: Render edit
+        run: |
+          if [ "${{ inputs.four_k }}" = "true" ]; then
+            python3 scripts/render_plan.py "${{ inputs.plan_path }}" -o output/final.mp4 --4k
+          else
+            python3 scripts/render_plan.py "${{ inputs.plan_path }}" -o output/final.mp4
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rendered-edit
+          path: output/final.mp4
+          retention-days: 7
