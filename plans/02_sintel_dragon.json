@@ -1,0 +1,28 @@
+{
+  "title": "Sintel 2K (Animated Fantasy Dragon)",
+  "source_url": "https://archive.org/download/Sintel/sintel-2048-stereo.mp4",
+  "source_path": "work/sintel.mp4",
+  "template": "firefly_wedding",
+  "song": "assets/music/ncs_montagemindia.mp3",
+  "song_start_sec": 8.0,
+  "watermark": "VideoEdit",
+  "framing": "square_1x1",
+  "feather_mode": "none",
+  "feather_px": 0,
+  "color_grade": "cool_blue_crimson",
+  "dialogue_clips": [],
+  "montage_clips": [
+    {"src": "work/sintel.mp4", "start": 200.0},
+    {"src": "work/sintel.mp4", "start": 308.0},
+    {"src": "work/sintel.mp4", "start": 418.0},
+    {"src": "work/sintel.mp4", "start": 472.0},
+    {"src": "work/sintel.mp4", "start": 530.0},
+    {"src": "work/sintel.mp4", "start": 584.0},
+    {"src": "work/sintel.mp4", "start": 638.0},
+    {"src": "work/sintel.mp4", "start": 692.0},
+    {"src": "work/sintel.mp4", "start": 592.0},
+    {"src": "work/sintel.mp4", "start": 312.0}
+  ],
+  "montage_duration_sec": 14.0,
+  "captions": []
+}

@@ -1,0 +1,37 @@
+{
+  "title": "Tears of Steel (Live-Action Sci-Fi)",
+  "source_url": "https://download.blender.org/demo/movies/ToS/tears_of_steel_720p.mov",
+  "source_path": "work/tos.mov",
+  "template": "mr_mrs_smith",
+  "song": "assets/music/ncs_montagemtoma.mp3",
+  "hook_bar": {
+    "enabled": true,
+    "text": "\"He Was Freaked Out By Her Robot Hand\"",
+    "duration_sec": 3.0
+  },
+  "watermark": "VideoEdit",
+  "framing": "square_1x1",
+  "feather_mode": "none",
+  "feather_px": 0,
+  "color_grade": "hdr_cool_teal",
+  "dialogue_music_db": -16.0,
+  "montage_music_db": -1.0,
+  "dialogue_clips": [
+    {"src": "work/tos.mov", "start": 30.6, "end": 34.4},
+    {"src": "work/tos.mov", "start": 37.0, "end": 42.0}
+  ],
+  "montage_clips": [
+    {"src": "work/tos.mov", "start": 330.0},
+    {"src": "work/tos.mov", "start": 360.0},
+    {"src": "work/tos.mov", "start": 420.0},
+    {"src": "work/tos.mov", "start": 460.0},
+    {"src": "work/tos.mov", "start": 495.0},
+    {"src": "work/tos.mov", "start": 350.0}
+  ],
+  "montage_duration_sec": 8.0,
+  "captions": [
+    {"t0": 0.2, "t1": 3.6, "top": "FREAKED OUT BY MY", "hero": "ROBOT HAND?", "color": "#FF4B4B"},
+    {"t0": 3.9, "t1": 6.4, "top": "ALRIGHT! FINE!", "hero": "I'M FREAKED OUT!", "color": "#FBBF24"},
+    {"t0": 6.5, "t1": 8.6, "top": "GIANT ROBOTIC", "hero": "CLAWS OF DEATH", "color": "#38BDF8"}
+  ]
+}

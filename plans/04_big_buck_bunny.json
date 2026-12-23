@@ -1,0 +1,27 @@
+{
+  "title": "Big Buck Bunny (Vibrant Animated Action)",
+  "source_url": "https://archive.org/download/BigBuckBunny_328/BigBuckBunny.avi",
+  "source_path": "work/bbb.avi",
+  "template": "philippe_mime",
+  "song": "assets/music/ncs_favela.mp3",
+  "song_start_sec": 3.0,
+  "watermark": "VideoEdit",
+  "framing": "letterbox_black",
+  "feather_mode": "none",
+  "feather_px": 0,
+  "color_grade": "hyper_vibrant_hdr",
+  "drop_emoji": "💀",
+  "dialogue_clips": [],
+  "montage_clips": [
+    {"src": "work/bbb.avi", "start": 120.0},
+    {"src": "work/bbb.avi", "start": 175.0},
+    {"src": "work/bbb.avi", "start": 230.0},
+    {"src": "work/bbb.avi", "start": 295.0},
+    {"src": "work/bbb.avi", "start": 360.0},
+    {"src": "work/bbb.avi", "start": 415.0},
+    {"src": "work/bbb.avi", "start": 455.0},
+    {"src": "work/bbb.avi", "start": 485.0}
+  ],
+  "montage_duration_sec": 12.0,
+  "captions": []
+}

@@ -1,0 +1,35 @@
+{
+  "title": "Elephants Dream HD (Dark Sci-Fi Animated)",
+  "source_url": "https://archive.org/download/ElephantsDream/ed_hd.mp4",
+  "source_path": "work/ed_hd.mp4",
+  "template": "the_odyssey",
+  "song": "assets/music/ncs_adrenaline.mp3",
+  "hook_bar": {
+    "enabled": true,
+    "text": "HE NEVER TRUSTED THE MACHINE",
+    "duration_sec": 2.8
+  },
+  "watermark": "VideoEdit",
+  "framing": "vertical_4x5",
+  "feather_mode": "none",
+  "feather_px": 0,
+  "color_grade": "dark_firelight_amber",
+  "dialogue_music_db": -16.0,
+  "montage_music_db": -1.0,
+  "dialogue_clips": [
+    {"src": "work/ed_hd.mp4", "start": 95.0, "end": 103.5}
+  ],
+  "montage_clips": [
+    {"src": "work/ed_hd.mp4", "start": 165.0},
+    {"src": "work/ed_hd.mp4", "start": 215.0},
+    {"src": "work/ed_hd.mp4", "start": 270.0},
+    {"src": "work/ed_hd.mp4", "start": 330.0},
+    {"src": "work/ed_hd.mp4", "start": 395.0},
+    {"src": "work/ed_hd.mp4", "start": 445.0}
+  ],
+  "montage_duration_sec": 10.0,
+  "captions": [
+    {"t0": 0.4, "t1": 4.0, "top": "DON'T LOOK AT", "hero": "THE MACHINE", "color": "#FBBF24"},
+    {"t0": 4.3, "t1": 8.2, "top": "IT IS NOT", "hero": "SAFE HERE", "color": "#38BDF8"}
+  ]
+}
