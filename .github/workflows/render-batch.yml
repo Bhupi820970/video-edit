@@ -1,0 +1,111 @@
+name: render-batch-4
+
+on:
+  workflow_dispatch:
+    inputs:
+      four_k:
+        description: "Render all 4 edits at 2160x3840 60fps"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: video-edit-render
+  cancel-in-progress: false
+
+jobs:
+  edit-1-tears-of-steel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg >/dev/null && pip install -q -r requirements.txt
+      - run: |
+          mkdir -p work
+          curl -fSL --retry 3 --retry-delay 5 -o work/tos.mov "https://download.blender.org/demo/movies/ToS/tears_of_steel_720p.mov"
+          if [ "${{ inputs.four_k }}" = "true" ]; then
+            python3 scripts/render_plan.py plans/01_tears_of_steel.json -o output/01_tears_of_steel.mp4 --4k
+          else
+            python3 scripts/render_plan.py plans/01_tears_of_steel.json -o output/01_tears_of_steel.mp4
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: edit-01-tears-of-steel
+          path: output/01_tears_of_steel.mp4
+          retention-days: 7
+
+  edit-2-sintel-dragon:
+    needs: edit-1-tears-of-steel
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg >/dev/null && pip install -q -r requirements.txt
+      - run: |
+          mkdir -p work
+          curl -fSL --retry 3 --retry-delay 5 -o work/sintel.mp4 "https://archive.org/download/Sintel/sintel-2048-stereo.mp4"
+          if [ "${{ inputs.four_k }}" = "true" ]; then
+            python3 scripts/render_plan.py plans/02_sintel_dragon.json -o output/02_sintel_dragon.mp4 --4k
+          else
+            python3 scripts/render_plan.py plans/02_sintel_dragon.json -o output/02_sintel_dragon.mp4
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: edit-02-sintel-dragon
+          path: output/02_sintel_dragon.mp4
+          retention-days: 7
+
+  edit-3-elephants-dream:
+    needs: edit-2-sintel-dragon
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg >/dev/null && pip install -q -r requirements.txt
+      - run: |
+          mkdir -p work
+          curl -fSL --retry 3 --retry-delay 5 -o work/ed_hd.mp4 "https://archive.org/download/ElephantsDream/ed_hd.mp4"
+          if [ "${{ inputs.four_k }}" = "true" ]; then
+            python3 scripts/render_plan.py plans/03_elephants_dream.json -o output/03_elephants_dream.mp4 --4k
+          else
+            python3 scripts/render_plan.py plans/03_elephants_dream.json -o output/03_elephants_dream.mp4
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: edit-03-elephants-dream
+          path: output/03_elephants_dream.mp4
+          retention-days: 7
+
+  edit-4-big-buck-bunny:
+    needs: edit-3-elephants-dream
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg >/dev/null && pip install -q -r requirements.txt
+      - run: |
+          mkdir -p work
+          curl -fSL --retry 3 --retry-delay 5 -o work/bbb.avi "https://archive.org/download/BigBuckBunny_328/BigBuckBunny.avi"
+          if [ "${{ inputs.four_k }}" = "true" ]; then
+            python3 scripts/render_plan.py plans/04_big_buck_bunny.json -o output/04_big_buck_bunny.mp4 --4k
+          else
+            python3 scripts/render_plan.py plans/04_big_buck_bunny.json -o output/04_big_buck_bunny.mp4
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: edit-04-big-buck-bunny
+          path: output/04_big_buck_bunny.mp4
+          retention-days: 7
