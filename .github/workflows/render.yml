@@ -6,7 +6,7 @@ on:
       plan_path:
         description: "Path to plan JSON inside repo"
         required: true
-        default: "plans/example_money_talks.json"
+        default: "plans/01_tears_of_steel.json"
       four_k:
         description: "Render at 2160x3840 60fps"
         type: boolean
@@ -14,6 +14,10 @@ on:
 
 permissions:
   contents: read
+
+concurrency:
+  group: video-edit-render
+  cancel-in-progress: false
 
 jobs:
   test:
@@ -37,15 +41,34 @@ jobs:
           python-version: "3.11"
       - run: sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg >/dev/null
       - run: pip install -q -r requirements.txt
-      - name: Render edit
+      - name: Fetch plan source media (if source_url is set)
+        env:
+          PLAN_PATH: ${{ inputs.plan_path }}
         run: |
-          if [ "${{ inputs.four_k }}" = "true" ]; then
-            python3 scripts/render_plan.py "${{ inputs.plan_path }}" -o output/final.mp4 --4k
+          python3 - << 'PY'
+          import json, os, subprocess
+          plan = json.load(open(os.environ["PLAN_PATH"], encoding="utf-8"))
+          url = (plan.get("source_url") or "").strip()
+          dest = (plan.get("source_path") or "").strip()
+          if url and dest:
+              os.makedirs(os.path.dirname(dest) or ".", exist_ok=True)
+              print(f"Downloading {url} -> {dest}", flush=True)
+              subprocess.run(["curl", "-fSL", "--retry", "3", "--retry-delay", "5", "-o", dest, url], check=True)
+          PY
+      - name: Render edit
+        env:
+          PLAN_PATH: ${{ inputs.plan_path }}
+          FOUR_K: ${{ inputs.four_k }}
+        run: |
+          BASE=$(basename "$PLAN_PATH" .json)
+          echo "OUT_NAME=${BASE}" >> "$GITHUB_ENV"
+          if [ "$FOUR_K" = "true" ]; then
+            python3 scripts/render_plan.py "$PLAN_PATH" -o "output/${BASE}.mp4" --4k
           else
-            python3 scripts/render_plan.py "${{ inputs.plan_path }}" -o output/final.mp4
+            python3 scripts/render_plan.py "$PLAN_PATH" -o "output/${BASE}.mp4"
           fi
       - uses: actions/upload-artifact@v4
         with:
-          name: rendered-edit
-          path: output/final.mp4
+          name: render-${{ env.OUT_NAME }}
+          path: output/${{ env.OUT_NAME }}.mp4
           retention-days: 7
