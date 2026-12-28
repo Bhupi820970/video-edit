@@ -21,6 +21,15 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+      - name: Unlock repo (gc-unlock)
+        shell: bash
+        env:
+          GIT_CRYPT_KEY: ${{ secrets.GIT_CRYPT_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -f "$(git rev-parse --git-dir)/git-crypt/keys/default" ]; then exit 0; fi
+          command -v git-crypt >/dev/null || sudo apt-get install -y -qq git-crypt >/dev/null 2>&1 || { sudo apt-get update -qq >/dev/null && sudo apt-get install -y -qq git-crypt >/dev/null; }
+          k="$RUNNER_TEMP/gck.$$"; printf '%s' "$GIT_CRYPT_KEY" | base64 -d > "$k"; git-crypt unlock "$k"; rm -f "$k"
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
       - run: sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg >/dev/null && pip install -q -r requirements.txt
@@ -56,6 +65,15 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+      - name: Unlock repo (gc-unlock)
+        shell: bash
+        env:
+          GIT_CRYPT_KEY: ${{ secrets.GIT_CRYPT_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -f "$(git rev-parse --git-dir)/git-crypt/keys/default" ]; then exit 0; fi
+          command -v git-crypt >/dev/null || sudo apt-get install -y -qq git-crypt >/dev/null 2>&1 || { sudo apt-get update -qq >/dev/null && sudo apt-get install -y -qq git-crypt >/dev/null; }
+          k="$RUNNER_TEMP/gck.$$"; printf '%s' "$GIT_CRYPT_KEY" | base64 -d > "$k"; git-crypt unlock "$k"; rm -f "$k"
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
       - run: sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg >/dev/null && pip install -q -r requirements.txt
@@ -91,6 +109,15 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+      - name: Unlock repo (gc-unlock)
+        shell: bash
+        env:
+          GIT_CRYPT_KEY: ${{ secrets.GIT_CRYPT_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -f "$(git rev-parse --git-dir)/git-crypt/keys/default" ]; then exit 0; fi
+          command -v git-crypt >/dev/null || sudo apt-get install -y -qq git-crypt >/dev/null 2>&1 || { sudo apt-get update -qq >/dev/null && sudo apt-get install -y -qq git-crypt >/dev/null; }
+          k="$RUNNER_TEMP/gck.$$"; printf '%s' "$GIT_CRYPT_KEY" | base64 -d > "$k"; git-crypt unlock "$k"; rm -f "$k"
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
       - run: sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg >/dev/null && pip install -q -r requirements.txt
@@ -126,6 +153,15 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+      - name: Unlock repo (gc-unlock)
+        shell: bash
+        env:
+          GIT_CRYPT_KEY: ${{ secrets.GIT_CRYPT_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -f "$(git rev-parse --git-dir)/git-crypt/keys/default" ]; then exit 0; fi
+          command -v git-crypt >/dev/null || sudo apt-get install -y -qq git-crypt >/dev/null 2>&1 || { sudo apt-get update -qq >/dev/null && sudo apt-get install -y -qq git-crypt >/dev/null; }
+          k="$RUNNER_TEMP/gck.$$"; printf '%s' "$GIT_CRYPT_KEY" | base64 -d > "$k"; git-crypt unlock "$k"; rm -f "$k"
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
       - run: sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg >/dev/null && pip install -q -r requirements.txt
